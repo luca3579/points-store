@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="點數兌換商店 - 使用您的點數兌換商品">
+    <title>點數兌換商店 | Points Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="#" class="nav-brand" onclick="showSection('home')">
+                    <span class="brand-icon">🎁</span>
+                    <span class="brand-text">Points Store</span>
+                </a>
+
+                <div class="nav-menu">
+                    <a href="#" class="nav-link active" data-section="home" onclick="showSection('home')">商品</a>
+                    <a href="#" class="nav-link" data-section="history" onclick="showSection('history')"
+                        id="nav-history" style="display: none;">兌換紀錄</a>
+                    <a href="#" class="nav-link" data-section="merchant" onclick="showSection('merchant')"
+                        id="nav-merchant" style="display: none;">商品管理</a>
+                </div>
+
+                <div class="nav-actions">
+                    <div class="points-display" id="points-display" style="display: none;">
+                        <span class="points-icon">💎</span>
+                        <span class="points-value" id="user-points">0</span>
+                        <button class="btn btn-sm btn-secondary" onclick="showTopupModal()">儲值</button>
+                    </div>
+
+                    <div class="user-menu" id="user-menu" style="display: none;">
+                        <button class="user-btn" onclick="toggleUserDropdown()">
+                            <span class="user-avatar" id="user-avatar">U</span>
+                            <span class="user-name" id="user-name">User</span>
+                        </button>
+                        <div class="user-dropdown" id="user-dropdown">
+                            <div class="dropdown-header">
+                                <span id="dropdown-email">user@example.com</span>
+                                <span class="user-role" id="dropdown-role">用戶</span>
+                            </div>
+                            <button class="dropdown-item" onclick="logout()">登出</button>
+                        </div>
+                    </div>
+
+                    <div class="auth-buttons" id="auth-buttons">
+                        <button class="btn btn-ghost" onclick="showModal('login')">登入</button>
+                        <button class="btn btn-primary" onclick="showModal('register')">註冊</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Section - Product List -->
+            <section id="section-home" class="section active">
+                <div class="section-header">
+                    <h1 class="section-title">探索商品</h1>
+                    <p class="section-subtitle">使用您的點數兌換禮物</p>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="搜尋商品..." oninput="searchProducts()">
+                    <select id="sort-select" onchange="loadProducts()">
+                        <option value="created_at-desc">最新上架</option>
+                        <option value="points_required-asc">點數由低到高</option>
+                        <option value="points_required-desc">點數由高到低</option>
+                        <option value="name-asc">名稱 A-Z</option>
+                    </select>
+                </div>
+
+                <div class="products-grid" id="products-grid">
+                    <!-- Products will be loaded here -->
+                </div>
+
+                <div class="pagination" id="products-pagination">
+                    <!-- Pagination will be loaded here -->
+                </div>
+
+                <div class="loading" id="products-loading">
+                    <div class="spinner"></div>
+                    <span>載入中...</span>
+                </div>
+            </section>
+
+            <!-- Redemption History Section -->
+            <section id="section-history" class="section">
+                <div class="section-header">
+                    <h1 class="section-title">兌換紀錄</h1>
+                    <p class="section-subtitle">查看您的兌換歷史</p>
+                </div>
+
+                <div class="history-list" id="history-list">
+                    <!-- History will be loaded here -->
+                </div>
+
+                <div class="pagination" id="history-pagination"></div>
+            </section>
+
+            <!-- Merchant Section -->
+            <section id="section-merchant" class="section">
+                <div class="section-header">
+                    <div class="section-header-row">
+                        <div>
+                            <h1 class="section-title">我的商品</h1>
+                            <p class="section-subtitle">管理您的商品庫存</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="showProductModal()">
+                            <span>+</span> 新增商品
+                        </button>
+                    </div>
+                </div>
+
+                <div class="merchant-products" id="merchant-products">
+                    <!-- Merchant products will be loaded here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>Copyright &copy; 2025 Luca Lin</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="modal-login">
+        <div class="modal-overlay" onclick="closeModal('login')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('login')">&times;</button>
+            <h2 class="modal-title">登入</h2>
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">電子郵件</label>
+                    <input type="email" id="login-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">密碼</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <div class="form-error" id="login-error"></div>
+                <button type="submit" class="btn btn-primary btn-block">登入</button>
+            </form>
+            <p class="modal-footer-text">
+                沒有帳號？ <a href="#" onclick="showModal('register'); closeModal('login');">立即註冊</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="modal-register">
+        <div class="modal-overlay" onclick="closeModal('register')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('register')">&times;</button>
+            <h2 class="modal-title">註冊帳號</h2>
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="register-name">姓名</label>
+                    <input type="text" id="register-name" required placeholder="您的姓名">
+                </div>
+                <div class="form-group">
+                    <label for="register-email">電子郵件</label>
+                    <input type="email" id="register-email" required placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">密碼</label>
+                    <input type="password" id="register-password" required minlength="6" placeholder="至少 6 個字元">
+                </div>
+                <div class="form-group">
+                    <label for="register-role">帳號類型</label>
+                    <select id="register-role" onchange="toggleMerchantName()">
+                        <option value="user">一般用戶</option>
+                        <option value="merchant">商家</option>
+                    </select>
+                </div>
+                <div class="form-group" id="merchant-name-group" style="display: none;">
+                    <label for="register-merchant-name">商家名稱</label>
+                    <input type="text" id="register-merchant-name" placeholder="您的商店名稱">
+                </div>
+                <div class="form-error" id="register-error"></div>
+                <button type="submit" class="btn btn-primary btn-block">註冊</button>
+            </form>
+            <p class="modal-footer-text">
+                已有帳號？ <a href="#" onclick="showModal('login'); closeModal('register');">立即登入</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Topup Modal -->
+    <div class="modal" id="modal-topup">
+        <div class="modal-overlay" onclick="closeModal('topup')"></div>
+        <div class="modal-content modal-sm">
+            <button class="modal-close" onclick="closeModal('topup')">&times;</button>
+            <h2 class="modal-title">儲值點數</h2>
+            <form id="topup-form" onsubmit="handleTopup(event)">
+                <div class="form-group">
+                    <label for="topup-amount">儲值金額</label>
+                    <input type="number" id="topup-amount" required min="1" placeholder="輸入點數">
+                </div>
+                <div class="topup-presets">
+                    <button type="button" class="preset-btn" onclick="setTopupAmount(100)">100</button>
+                    <button type="button" class="preset-btn" onclick="setTopupAmount(500)">500</button>
+                    <button type="button" class="preset-btn" onclick="setTopupAmount(1000)">1000</button>
+                    <button type="button" class="preset-btn" onclick="setTopupAmount(5000)">5000</button>
+                </div>
+                <div class="form-error" id="topup-error"></div>
+                <button type="submit" class="btn btn-primary btn-block">確認儲值</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div class="modal" id="modal-product">
+        <div class="modal-overlay" onclick="closeModal('product')"></div>
+        <div class="modal-content modal-lg">
+            <button class="modal-close" onclick="closeModal('product')">&times;</button>
+            <div class="product-detail" id="product-detail">
+                <!-- Product detail will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Product Modal -->
+    <div class="modal" id="modal-product-form">
+        <div class="modal-overlay" onclick="closeModal('product-form')"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal('product-form')">&times;</button>
+            <h2 class="modal-title" id="product-form-title">新增商品</h2>
+            <form id="product-form" onsubmit="handleProductSubmit(event)">
+                <input type="hidden" id="product-form-id">
+                <div class="form-group">
+                    <label for="product-form-name">商品名稱</label>
+                    <input type="text" id="product-form-name" required placeholder="商品名稱">
+                </div>
+                <div class="form-group">
+                    <label for="product-form-description">商品描述</label>
+                    <textarea id="product-form-description" rows="3" placeholder="商品描述"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="product-form-points">所需點數</label>
+                        <input type="number" id="product-form-points" required min="1" placeholder="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="product-form-stock">庫存數量</label>
+                        <input type="number" id="product-form-stock" required min="0" placeholder="10">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="product-form-image">圖片網址</label>
+                    <input type="url" id="product-form-image" placeholder="https://example.com/image.jpg">
+                </div>
+                <div class="form-error" id="product-form-error"></div>
+                <button type="submit" class="btn btn-primary btn-block">儲存商品</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
